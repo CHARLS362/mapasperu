@@ -83,18 +83,20 @@ export default function Home() {
           onReset={handleReset}
         />
       </div>
-      <div className="md:col-span-9 lg:col-span-9 xl:col-span-9 h-[50vh] md:h-screen w-full relative">
-         {isLoading ? (
-           <div className="absolute inset-0 flex items-center justify-center text-muted-foreground bg-background">
-             Cargando mapa...
-           </div>
-        ) : (
-          <PeruMap
-            departamentos={departamentos}
-            departamentoBuscado={departamentoBuscado}
-            onResetView={handleReset}
-          />
-        )}
+      <div className="md:col-span-9 lg:col-span-9 xl:col-span-9 h-[50vh] md:h-screen w-full flex items-center justify-center p-4">
+        <div className="w-full h-full rounded-xl overflow-hidden bg-muted/30 border shadow-inner">
+          {isLoading ? (
+            <div className="w-full h-full flex items-center justify-center text-muted-foreground bg-background">
+              Cargando mapa...
+            </div>
+          ) : (
+            <PeruMap
+              departamentos={departamentos}
+              departamentoBuscado={departamentoBuscado}
+              onResetView={handleReset}
+            />
+          )}
+        </div>
       </div>
     </main>
   );
