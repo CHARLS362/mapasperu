@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Search, RotateCcw, Landmark, AreaChart, BarChart } from 'lucide-react';
 import type { Departamento } from '@/lib/types';
+import { GradientText } from '@/components/ui/gradient-text';
 
 interface PanelBusquedaProps {
   onSearch: (query: string) => void;
@@ -32,7 +33,13 @@ export function PanelBusqueda({ onSearch, isSearching, searchedDepartment, onRes
       <CardHeader>
         <div className="flex items-center gap-3 mb-2">
             <Landmark className="h-8 w-8 text-primary"/>
-            <CardTitle className="text-2xl font-headline font-bold">Peru DepHub</CardTitle>
+            <CardTitle className="text-2xl font-headline font-bold">
+               <GradientText
+                  animationSpeed={5}
+                >
+                  Peru DepHub
+                </GradientText>
+            </CardTitle>
         </div>
         <CardDescription className="text-md text-muted-foreground">
           Explora los datos estadísticos de los departamentos del Perú.
