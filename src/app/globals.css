@@ -70,6 +70,8 @@
 @layer components {
   .department-searched {
     fill: hsl(var(--primary));
+    stroke: hsl(var(--primary-foreground));
+    stroke-width: 2px;
     animation: pulse 1.5s ease-in-out infinite;
     transform-origin: center;
     transform-box: fill-box;

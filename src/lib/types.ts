@@ -1,4 +1,4 @@
-export interface DepartmentData {
+export interface Departamento {
   iddp: string;
   nombdep: string;
   count_registros: number;

@@ -5,7 +5,7 @@ import * as d3 from 'd3';
 import * as topojson from 'topojson-client';
 import type { Topology } from 'topojson-specification';
 import type { Feature, FeatureCollection, Geometry } from 'geojson';
-import type { DepartmentData } from '@/lib/types';
+import type { Departamento } from '@/lib/types';
 import { cn } from '@/lib/utils';
 
 interface DepartmentProperties {
@@ -25,8 +25,8 @@ interface TooltipState {
 }
 
 interface PeruMapProps {
-  departmentsData: DepartmentData[];
-  searchedDepartment: DepartmentData | null;
+  departamentos: Departamento[];
+  departamentoBuscado: Departamento | null;
   onResetView: () => void;
 }
 
@@ -46,7 +46,7 @@ const Tooltip = ({ data, x, y }: { data: DepartmentProperties; x: number; y: num
   );
 };
 
-export function PeruMap({ departmentsData, searchedDepartment, onResetView }: PeruMapProps) {
+export function PeruMap({ departamentos, departamentoBuscado, onResetView }: PeruMapProps) {
   const svgRef = useRef<SVGSVGElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const [geoData, setGeoData] = useState<FeatureCollection<Geometry, DepartmentProperties> | null>(null);
@@ -54,10 +54,10 @@ export function PeruMap({ departmentsData, searchedDepartment, onResetView }: Pe
   const [dimensions, setDimensions] = useState({ width: 0, height: 0 });
 
   const colorScale = useMemo(() => {
-    if (!departmentsData) return () => '#ccc';
-    const departmentNames = departmentsData.map(d => d.nombdep).sort();
-    return d3.scaleOrdinal(d3.schemeCategory10).domain(departmentNames);
-  }, [departmentsData]);
+    if (!departamentos) return () => '#ccc';
+    const departmentNames = departamentos.map(d => d.nombdep).sort();
+    return d3.scaleOrdinal(d3.schemeTableau10).domain(departmentNames);
+  }, [departamentos]);
 
   useEffect(() => {
     async function loadMapData() {
@@ -67,7 +67,7 @@ export function PeruMap({ departmentsData, searchedDepartment, onResetView }: Pe
           const geojson = topojson.feature(topology, topology.objects.peru_departamental_simple) as FeatureCollection<Geometry, DepartmentProperties>;
 
           geojson.features.forEach((feature: DepartmentFeature) => {
-            const data = departmentsData.find(d => d.iddp === feature.properties.FIRST_IDDP);
+            const data = departamentos.find(d => d.iddp === feature.properties.FIRST_IDDP);
             if (data) {
               feature.properties.count_registros = data.count_registros;
               feature.properties.hectares = data.hectares;
@@ -79,10 +79,10 @@ export function PeruMap({ departmentsData, searchedDepartment, onResetView }: Pe
         console.error("Failed to load map data:", error);
       }
     }
-    if (departmentsData.length > 0) {
+    if (departamentos.length > 0) {
       loadMapData();
     }
-  }, [departmentsData]);
+  }, [departamentos]);
 
   useEffect(() => {
     const resizeObserver = new ResizeObserver(entries => {
@@ -129,8 +129,8 @@ export function PeruMap({ departmentsData, searchedDepartment, onResetView }: Pe
 
     svg.call(zoom);
 
-    if (searchedDepartment && geoData) {
-      const searchedFeature = geoData.features.find(f => f.properties.FIRST_IDDP === searchedDepartment.iddp);
+    if (departamentoBuscado && geoData) {
+      const searchedFeature = geoData.features.find(f => f.properties.FIRST_IDDP === departamentoBuscado.iddp);
       if (searchedFeature) {
         const bounds = pathGenerator.bounds(searchedFeature);
         const dx = bounds[1][0] - bounds[0][0];
@@ -147,7 +147,7 @@ export function PeruMap({ departmentsData, searchedDepartment, onResetView }: Pe
     } else {
         svg.transition().duration(750).call(zoom.transform, d3.zoomIdentity);
     }
-  }, [pathGenerator, searchedDepartment, geoData, dimensions, onResetView]);
+  }, [pathGenerator, departamentoBuscado, geoData, dimensions, onResetView]);
   
   const handleMouseMove = (event: React.MouseEvent<SVGPathElement>, feature: DepartmentFeature) => {
     const [x, y] = d3.pointer(event);
@@ -159,7 +159,7 @@ export function PeruMap({ departmentsData, searchedDepartment, onResetView }: Pe
   };
 
   return (
-    <div ref={containerRef} className="w-full h-full relative cursor-grab active:cursor-grabbing">
+    <div ref={containerRef} className="w-full h-full relative cursor-grab active:cursor-grabbing bg-background">
       <svg ref={svgRef} className="w-full h-full">
         <g className="map-content">
           {geoData && pathGenerator && geoData.features.map((feature, i) => (
@@ -168,8 +168,8 @@ export function PeruMap({ departmentsData, searchedDepartment, onResetView }: Pe
               d={pathGenerator(feature) || ''}
               fill={colorScale(feature.properties.NOMBDEP)}
               className={cn(
-                'department stroke-background dark:stroke-gray-900 stroke-[1px] transition-all duration-200 ease-in-out brightness-90 hover:brightness-110',
-                { 'department-searched': searchedDepartment?.iddp === feature.properties.FIRST_IDDP }
+                'department stroke-background dark:stroke-gray-900 stroke-[0.5px] transition-all duration-200 ease-in-out brightness-95 hover:brightness-110',
+                { 'department-searched': departamentoBuscado?.iddp === feature.properties.FIRST_IDDP }
               )}
               onMouseMove={(e) => handleMouseMove(e, feature)}
               onMouseLeave={handleMouseLeave}
