@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { departments } from '@/data/departamentos';
+import pool from '@/lib/db';
 
 export async function GET(
   request: Request,
@@ -11,14 +11,16 @@ export async function GET(
     if (!query) {
       return new NextResponse('Bad Request: Query is empty', { status: 400 });
     }
-
-    const department = departments.find(
-      (d) =>
-        d.nombdep.toLowerCase() === query || d.iddp.toLowerCase() === query
+    
+    const connection = await pool.getConnection();
+    const [rows]: any[] = await connection.query(
+      'SELECT iddp, nombdep, count_registros, hectares FROM departamentos WHERE nombdep LIKE ? OR iddp = ?',
+      [`%${query}%`, query]
     );
+    connection.release();
 
-    if (department) {
-      return NextResponse.json(department);
+    if (rows.length > 0) {
+      return NextResponse.json(rows[0]);
     } else {
       return new NextResponse(JSON.stringify({ message: 'Department not found' }), {
         status: 404,
@@ -26,6 +28,7 @@ export async function GET(
       });
     }
   } catch (error) {
+    console.error(error);
     return new NextResponse('Internal Server Error', { status: 500 });
   }
 }
