@@ -35,13 +35,13 @@ const Tooltip = ({ data, x, y }: { data: DepartmentProperties; x: number; y: num
   
   return (
     <div
-      className="absolute p-3 rounded-lg shadow-lg bg-gray-900/90 text-white text-sm pointer-events-none transition-opacity duration-200"
-      style={{ left: x, top: y, transform: 'translate(10px, -40px)' }}
+      className="absolute p-3 rounded-lg shadow-xl bg-background/90 backdrop-blur-sm text-foreground text-sm pointer-events-none transition-opacity duration-200 border"
+      style={{ left: x, top: y, transform: 'translate(15px, -50px)' }}
     >
-      <p className="font-bold text-base">{data.NOMBDEP}</p>
-      <p>IDDP: {data.FIRST_IDDP}</p>
-      <p>Registros: {data.count_registros?.toLocaleString() || 'N/A'}</p>
-      <p>Hectáreas: {data.hectares?.toLocaleString() || 'N/A'}</p>
+      <p className="font-bold text-base mb-1">{data.NOMBDEP}</p>
+      <p>IDDP: <span className="font-medium">{data.FIRST_IDDP}</span></p>
+      <p>Registros: <span className="font-medium">{data.count_registros?.toLocaleString() || 'N/A'}</span></p>
+      <p>Hectáreas: <span className="font-medium">{data.hectares?.toLocaleString() || 'N/A'}</span></p>
     </div>
   );
 };
@@ -111,9 +111,11 @@ export function PeruMap({ departmentsData, searchedDepartment, onResetView }: Pe
     const g = svg.select<SVGGElement>('g.map-content');
 
     const zoom = d3.zoom<SVGSVGElement, unknown>()
-      .scaleExtent([1, 8])
+      .scaleExtent([1, 10])
       .on('start', (event) => {
-        if (event.sourceEvent) onResetView();
+        if (event.sourceEvent && (event.sourceEvent.type === 'mousedown' || event.sourceEvent.type === 'touchstart')) {
+          onResetView();
+        }
       })
       .on('zoom', (event) => {
         g.attr('transform', event.transform.toString());
@@ -151,7 +153,7 @@ export function PeruMap({ departmentsData, searchedDepartment, onResetView }: Pe
   };
 
   return (
-    <div ref={containerRef} className="w-full h-full relative">
+    <div ref={containerRef} className="w-full h-full relative cursor-grab active:cursor-grabbing">
       <svg ref={svgRef} className="w-full h-full">
         <g className="map-content">
           {geoData && pathGenerator && geoData.features.map((feature, i) => (
@@ -159,7 +161,7 @@ export function PeruMap({ departmentsData, searchedDepartment, onResetView }: Pe
               key={i}
               d={pathGenerator(feature) || ''}
               className={cn(
-                'department stroke-white dark:stroke-gray-800 stroke-[0.5px] fill-[hsl(var(--map-base))] transition-colors duration-200 ease-out hover:fill-[hsl(var(--map-hover))]',
+                'department stroke-background dark:stroke-gray-900 stroke-[1px] fill-[hsl(var(--map-base))] transition-all duration-200 ease-in-out hover:fill-[hsl(var(--map-hover))]',
                 { 'department-searched': searchedDepartment?.iddp === feature.properties.FIRST_IDDP }
               )}
               onMouseMove={(e) => handleMouseMove(e, feature)}

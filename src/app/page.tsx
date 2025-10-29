@@ -80,36 +80,36 @@ export default function Home() {
   };
 
   return (
-    <main className="flex min-h-screen w-full flex-col items-center justify-center p-4 sm:p-6 md:p-8">
-      <div className="w-full max-w-4xl">
-        <Card className="shadow-lg border-none">
-          <CardHeader>
-            <CardTitle className="text-3xl font-headline font-bold">Peru DepHub</CardTitle>
-            <CardDescription>Mapa interactivo de los departamentos del Perú</CardDescription>
-            <form onSubmit={handleSearch} className="flex flex-col sm:flex-row items-center gap-2 pt-4">
+    <main className="flex min-h-screen w-full flex-col items-center justify-center bg-gray-50 dark:bg-gray-900 p-4 sm:p-6 md:p-8">
+      <div className="w-full max-w-5xl mx-auto">
+        <Card className="shadow-2xl rounded-2xl border-none">
+          <CardHeader className="p-8">
+            <CardTitle className="text-3xl font-headline font-extrabold tracking-tight">Peru DepHub</CardTitle>
+            <CardDescription className="text-lg text-muted-foreground">Mapa interactivo de los departamentos del Perú</CardDescription>
+            <form onSubmit={handleSearch} className="flex flex-col sm:flex-row items-center gap-3 pt-6">
               <div className="relative w-full sm:flex-grow">
-                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                 <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
                  <Input
                   type="text"
                   placeholder="Buscar por nombre o IDDP..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="pl-10"
+                  className="pl-12 h-12 text-base rounded-xl shadow-inner"
                   disabled={isSearching}
                 />
               </div>
-              <div className="flex gap-2 w-full sm:w-auto">
-                <Button type="submit" disabled={isSearching || !searchQuery.trim()} className="w-full sm:w-auto">
+              <div className="flex gap-3 w-full sm:w-auto">
+                <Button type="submit" disabled={isSearching || !searchQuery.trim()} className="w-full sm:w-auto h-12 rounded-xl text-base px-6 shadow-lg">
                   {isSearching ? 'Buscando...' : 'Buscar'}
                 </Button>
-                <Button type="button" variant="outline" onClick={handleReset} aria-label="Reiniciar mapa" title="Reiniciar mapa">
-                  <RotateCcw className="h-4 w-4" />
+                <Button type="button" variant="outline" onClick={handleReset} aria-label="Reiniciar mapa" title="Reiniciar mapa" className="h-12 w-12 rounded-xl shadow-lg">
+                  <RotateCcw className="h-5 w-5" />
                 </Button>
               </div>
             </form>
           </CardHeader>
-          <CardContent>
-            <div className="aspect-[4/3] w-full bg-card rounded-lg overflow-hidden relative border">
+          <CardContent className="p-2 sm:p-4">
+            <div className="aspect-[4/3] w-full bg-card rounded-xl overflow-hidden relative border shadow-inner">
               {isLoading ? (
                  <div className="absolute inset-0 flex items-center justify-center text-muted-foreground">
                    Cargando mapa...
