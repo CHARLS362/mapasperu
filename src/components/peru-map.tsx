@@ -53,6 +53,12 @@ export function PeruMap({ departmentsData, searchedDepartment, onResetView }: Pe
   const [tooltip, setTooltip] = useState<TooltipState>({ visible: false, data: null, x: 0, y: 0 });
   const [dimensions, setDimensions] = useState({ width: 0, height: 0 });
 
+  const colorScale = useMemo(() => {
+    if (!departmentsData) return () => '#ccc';
+    const departmentNames = departmentsData.map(d => d.nombdep).sort();
+    return d3.scaleOrdinal(d3.schemeCategory10).domain(departmentNames);
+  }, [departmentsData]);
+
   useEffect(() => {
     async function loadMapData() {
       try {
@@ -160,8 +166,9 @@ export function PeruMap({ departmentsData, searchedDepartment, onResetView }: Pe
             <path
               key={i}
               d={pathGenerator(feature) || ''}
+              fill={colorScale(feature.properties.NOMBDEP)}
               className={cn(
-                'department stroke-background dark:stroke-gray-900 stroke-[1px] fill-[hsl(var(--map-base))] transition-all duration-200 ease-in-out hover:fill-[hsl(var(--map-hover))]',
+                'department stroke-background dark:stroke-gray-900 stroke-[1px] transition-all duration-200 ease-in-out brightness-90 hover:brightness-110',
                 { 'department-searched': searchedDepartment?.iddp === feature.properties.FIRST_IDDP }
               )}
               onMouseMove={(e) => handleMouseMove(e, feature)}
