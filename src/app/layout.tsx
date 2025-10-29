@@ -15,7 +15,7 @@ const spaceGrotesk = Space_Grotesk({
 
 export const metadata: Metadata = {
   title: 'Peru DepHub',
-  description: 'Interactive map of Peruvian departments with statistical data.',
+  description: 'Mapa interactivo de los departamentos del Perú con datos estadísticos.',
 };
 
 export default function RootLayout({
@@ -24,7 +24,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${inter.variable} ${spaceGrotesk.variable}`}>
+    <html lang="es" className={`${inter.variable} ${spaceGrotesk.variable}`}>
       <body className="font-body antialiased">
         {children}
         <Toaster />

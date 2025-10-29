@@ -16,15 +16,15 @@ interface PanelBusquedaProps {
 }
 
 export function PanelBusqueda({ onSearch, isSearching, searchedDepartment, onReset }: PanelBusquedaProps) {
-  const [searchQuery, setSearchQuery] = useState('');
+  const [terminoBusqueda, setTerminoBusqueda] = useState('');
 
-  const handleSubmit = (e: FormEvent) => {
+  const manejarSubmit = (e: FormEvent) => {
     e.preventDefault();
-    onSearch(searchQuery);
+    onSearch(terminoBusqueda);
   };
   
-  const handleReset = () => {
-    setSearchQuery('');
+  const manejarReinicio = () => {
+    setTerminoBusqueda('');
     onReset();
   };
 
@@ -45,23 +45,23 @@ export function PanelBusqueda({ onSearch, isSearching, searchedDepartment, onRes
       </CardHeader>
       
       <CardContent className="flex-grow mt-6">
-        <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+        <form onSubmit={manejarSubmit} className="flex flex-col gap-4">
           <div className="relative w-full">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
             <Input
               type="text"
               placeholder="Buscar por nombre o ID..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
+              value={terminoBusqueda}
+              onChange={(e) => setTerminoBusqueda(e.target.value)}
               className="pl-10 h-11 text-base rounded-lg shadow-inner bg-card-foreground/5 border-border focus:bg-card-foreground/10"
               disabled={isSearching}
             />
           </div>
           <div className="flex gap-2">
-            <Button type="submit" disabled={isSearching || !searchQuery.trim()} className="flex-grow h-11 rounded-lg text-base bg-primary/90 hover:bg-primary">
+            <Button type="submit" disabled={isSearching || !terminoBusqueda.trim()} className="flex-grow h-11 rounded-lg text-base bg-primary/90 hover:bg-primary">
               {isSearching ? 'Buscando...' : 'Buscar'}
             </Button>
-            <Button type="button" variant="outline" onClick={handleReset} aria-label="Reiniciar" title="Reiniciar" className="h-11 w-11 rounded-lg">
+            <Button type="button" variant="outline" onClick={manejarReinicio} aria-label="Reiniciar" title="Reiniciar" className="h-11 w-11 rounded-lg">
               <RotateCcw className="h-5 w-5" />
             </Button>
           </div>

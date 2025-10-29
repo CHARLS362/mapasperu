@@ -9,15 +9,15 @@ import { PanelBusqueda } from '@/components/panel-busqueda';
 export default function Home() {
   const [departamentos, setDepartamentos] = useState<Departamento[]>([]);
   const [departamentoBuscado, setDepartamentoBuscado] = useState<Departamento | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const [isSearching, setIsSearching] = useState(false);
+  const [estaCargando, setEstaCargando] = useState(true);
+  const [estaBuscando, setEstaBuscando] = useState(false);
   const { toast } = useToast();
 
   useEffect(() => {
-    async function fetchData() {
+    async function obtenerDatos() {
       try {
         const res = await fetch('/api/departamentos');
-        if (!res.ok) throw new Error('Failed to fetch departments data');
+        if (!res.ok) throw new Error('Falló la carga de datos de departamentos');
         const data: Departamento[] = await res.json();
         setDepartamentos(data);
       } catch (error) {
@@ -28,16 +28,16 @@ export default function Home() {
           description: "No se pudieron cargar los datos de los departamentos.",
         });
       } finally {
-        setIsLoading(false);
+        setEstaCargando(false);
       }
     }
-    fetchData();
+    obtenerDatos();
   }, [toast]);
 
-  const handleSearch = async (query: string) => {
+  const manejarBusqueda = async (query: string) => {
     if (!query.trim()) return;
 
-    setIsSearching(true);
+    setEstaBuscando(true);
     setDepartamentoBuscado(null);
 
     try {
@@ -50,7 +50,7 @@ export default function Home() {
             description: `No se encontró el departamento "${query}".`,
           });
         } else {
-          throw new Error('Search failed');
+          throw new Error('La búsqueda falló');
         }
         setDepartamentoBuscado(null);
       } else {
@@ -65,11 +65,11 @@ export default function Home() {
         description: "Ocurrió un error al buscar el departamento.",
       });
     } finally {
-      setIsSearching(false);
+      setEstaBuscando(false);
     }
   };
 
-  const handleReset = () => {
+  const manejarReinicio = () => {
     setDepartamentoBuscado(null);
   };
 
@@ -77,15 +77,15 @@ export default function Home() {
     <main className="grid grid-cols-1 md:grid-cols-12 min-h-screen bg-background">
       <div className="md:col-span-3 lg:col-span-3 xl:col-span-3 bg-card text-card-foreground border-r p-4 sm:p-6 flex flex-col">
         <PanelBusqueda
-          onSearch={handleSearch}
-          isSearching={isSearching}
+          onSearch={manejarBusqueda}
+          isSearching={estaBuscando}
           searchedDepartment={departamentoBuscado}
-          onReset={handleReset}
+          onReset={manejarReinicio}
         />
       </div>
       <div className="md:col-span-9 lg:col-span-9 xl:col-span-9 h-[50vh] md:h-screen w-full flex items-center justify-center p-4">
         <div className="w-full h-full rounded-xl overflow-hidden bg-muted/30 border shadow-inner">
-          {isLoading ? (
+          {estaCargando ? (
             <div className="w-full h-full flex items-center justify-center text-muted-foreground bg-background">
               Cargando mapa...
             </div>
@@ -93,7 +93,7 @@ export default function Home() {
             <PeruMap
               departamentos={departamentos}
               departamentoBuscado={departamentoBuscado}
-              onResetView={handleReset}
+              onResetView={manejarReinicio}
             />
           )}
         </div>

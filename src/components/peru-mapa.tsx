@@ -8,110 +8,110 @@ import type { Feature, FeatureCollection, Geometry } from 'geojson';
 import type { Departamento } from '@/lib/types';
 import { cn } from '@/lib/utils';
 
-interface DepartmentProperties {
+interface PropiedadesDepartamento {
   NOMBDEP: string;
   FIRST_IDDP: string;
   count_registros?: number;
   hectares?: number;
 }
 
-interface DepartmentFeature extends Feature<Geometry, DepartmentProperties> {}
+interface FeatureDepartamento extends Feature<Geometry, PropiedadesDepartamento> {}
 
-interface TooltipState {
+interface EstadoTooltip {
   visible: boolean;
-  data: DepartmentProperties | null;
+  datos: PropiedadesDepartamento | null;
   x: number;
   y: number;
 }
 
-interface PeruMapProps {
+interface PeruMapaProps {
   departamentos: Departamento[];
   departamentoBuscado: Departamento | null;
   onResetView: () => void;
 }
 
-const Tooltip = ({ data, x, y }: { data: DepartmentProperties; x: number; y: number }) => {
-  if (!data) return null;
+const Tooltip = ({ datos, x, y }: { datos: PropiedadesDepartamento; x: number; y: number }) => {
+  if (!datos) return null;
   
   return (
     <div
       className="absolute p-3 rounded-lg shadow-xl bg-background/90 backdrop-blur-sm text-foreground text-sm pointer-events-none transition-opacity duration-200 border"
       style={{ left: x, top: y, transform: 'translate(15px, -50px)' }}
     >
-      <p className="font-bold text-base mb-1">{data.NOMBDEP}</p>
-      <p>IDDP: <span className="font-medium">{data.FIRST_IDDP}</span></p>
-      <p>Registros: <span className="font-medium">{data.count_registros?.toLocaleString() || 'N/A'}</span></p>
-      <p>Hectáreas: <span className="font-medium">{data.hectares?.toLocaleString() || 'N/A'}</span></p>
+      <p className="font-bold text-base mb-1">{datos.NOMBDEP}</p>
+      <p>IDDP: <span className="font-medium">{datos.FIRST_IDDP}</span></p>
+      <p>Registros: <span className="font-medium">{datos.count_registros?.toLocaleString() || 'N/A'}</span></p>
+      <p>Hectáreas: <span className="font-medium">{datos.hectares?.toLocaleString() || 'N/A'}</span></p>
     </div>
   );
 };
 
-export function PeruMap({ departamentos, departamentoBuscado, onResetView }: PeruMapProps) {
+export function PeruMap({ departamentos, departamentoBuscado, onResetView }: PeruMapaProps) {
   const svgRef = useRef<SVGSVGElement>(null);
-  const containerRef = useRef<HTMLDivElement>(null);
-  const [geoData, setGeoData] = useState<FeatureCollection<Geometry, DepartmentProperties> | null>(null);
-  const [tooltip, setTooltip] = useState<TooltipState>({ visible: false, data: null, x: 0, y: 0 });
-  const [dimensions, setDimensions] = useState({ width: 0, height: 0 });
+  const contenedorRef = useRef<HTMLDivElement>(null);
+  const [datosGeo, setDatosGeo] = useState<FeatureCollection<Geometry, PropiedadesDepartamento> | null>(null);
+  const [tooltip, setTooltip] = useState<EstadoTooltip>({ visible: false, datos: null, x: 0, y: 0 });
+  const [dimensiones, setDimensiones] = useState({ width: 0, height: 0 });
 
-  const colorScale = useMemo(() => {
+  const escalaDeColor = useMemo(() => {
     if (!departamentos) return () => '#ccc';
-    const departmentNames = departamentos.map(d => d.nombdep).sort();
-    return d3.scaleOrdinal(d3.schemeTableau10).domain(departmentNames);
+    const nombresDepartamentos = departamentos.map(d => d.nombdep).sort();
+    return d3.scaleOrdinal(d3.schemeTableau10).domain(nombresDepartamentos);
   }, [departamentos]);
 
   useEffect(() => {
-    async function loadMapData() {
+    async function cargarDatosMapa() {
       try {
-        const topology = await d3.json<Topology>('/peru_departamental_simple.json');
-        if (topology && topology.objects.peru_departamental_simple) {
-          const geojson = topojson.feature(topology, topology.objects.peru_departamental_simple) as FeatureCollection<Geometry, DepartmentProperties>;
+        const topologia = await d3.json<Topology>('/peru_departamental_simple.json');
+        if (topologia && topologia.objects.peru_departamental_simple) {
+          const geojson = topojson.feature(topologia, topologia.objects.peru_departamental_simple) as FeatureCollection<Geometry, PropiedadesDepartamento>;
 
-          geojson.features.forEach((feature: DepartmentFeature) => {
-            const data = departamentos.find(d => d.iddp === feature.properties.FIRST_IDDP);
-            if (data) {
-              feature.properties.count_registros = data.count_registros;
-              feature.properties.hectares = data.hectares;
+          geojson.features.forEach((feature: FeatureDepartamento) => {
+            const datos = departamentos.find(d => d.iddp === feature.properties.FIRST_IDDP);
+            if (datos) {
+              feature.properties.count_registros = datos.count_registros;
+              feature.properties.hectares = datos.hectares;
             }
           });
-          setGeoData(geojson);
+          setDatosGeo(geojson);
         }
       } catch (error) {
-        console.error("Failed to load map data:", error);
+        console.error("Falló la carga de datos del mapa:", error);
       }
     }
     if (departamentos.length > 0) {
-      loadMapData();
+      cargarDatosMapa();
     }
   }, [departamentos]);
 
   useEffect(() => {
-    const resizeObserver = new ResizeObserver(entries => {
-      if (entries[0]) {
-        const { width, height } = entries[0].contentRect;
-        setDimensions({ width, height });
+    const observadorRedimension = new ResizeObserver(entradas => {
+      if (entradas[0]) {
+        const { width, height } = entradas[0].contentRect;
+        setDimensiones({ width, height });
       }
     });
 
-    if (containerRef.current) {
-      resizeObserver.observe(containerRef.current);
+    if (contenedorRef.current) {
+      observadorRedimension.observe(contenedorRef.current);
     }
 
     return () => {
-      resizeObserver.disconnect();
+      observadorRedimension.disconnect();
     };
   }, []);
 
-  const { projection, pathGenerator } = useMemo(() => {
-    if (!geoData || dimensions.width === 0) {
-      return { projection: null, pathGenerator: null };
+  const { proyeccion, generadorDeRuta } = useMemo(() => {
+    if (!datosGeo || dimensiones.width === 0) {
+      return { proyeccion: null, generadorDeRuta: null };
     }
-    const proj = d3.geoMercator().fitSize([dimensions.width, dimensions.height], geoData);
+    const proj = d3.geoMercator().fitSize([dimensiones.width, dimensiones.height], datosGeo);
     const path = d3.geoPath().projection(proj);
-    return { projection: proj, pathGenerator: path };
-  }, [geoData, dimensions.width, dimensions.height]);
+    return { proyeccion: proj, generadorDeRuta: path };
+  }, [datosGeo, dimensiones.width, dimensiones.height]);
 
   useEffect(() => {
-    if (!pathGenerator || !svgRef.current || !geoData) return;
+    if (!generadorDeRuta || !svgRef.current || !datosGeo) return;
 
     const svg = d3.select(svgRef.current);
     const g = svg.select<SVGGElement>('g.map-content');
@@ -129,55 +129,55 @@ export function PeruMap({ departamentos, departamentoBuscado, onResetView }: Per
 
     svg.call(zoom);
 
-    if (departamentoBuscado && geoData) {
-      const searchedFeature = geoData.features.find(f => f.properties.FIRST_IDDP === departamentoBuscado.iddp);
-      if (searchedFeature) {
-        const bounds = pathGenerator.bounds(searchedFeature);
-        const dx = bounds[1][0] - bounds[0][0];
-        const dy = bounds[1][1] - bounds[0][1];
-        const x = (bounds[0][0] + bounds[1][0]) / 2;
-        const y = (bounds[0][1] + bounds[1][1]) / 2;
-        const scale = Math.max(1, Math.min(8, 0.9 / Math.max(dx / dimensions.width, dy / dimensions.height)));
-        const translate = [dimensions.width / 2 - scale * x, dimensions.height / 2 - scale * y];
+    if (departamentoBuscado && datosGeo) {
+      const featureBuscada = datosGeo.features.find(f => f.properties.FIRST_IDDP === departamentoBuscado.iddp);
+      if (featureBuscada) {
+        const limites = generadorDeRuta.bounds(featureBuscada);
+        const dx = limites[1][0] - limites[0][0];
+        const dy = limites[1][1] - limites[0][1];
+        const x = (limites[0][0] + limites[1][0]) / 2;
+        const y = (limites[0][1] + limites[1][1]) / 2;
+        const escala = Math.max(1, Math.min(8, 0.9 / Math.max(dx / dimensiones.width, dy / dimensiones.height)));
+        const translacion = [dimensiones.width / 2 - escala * x, dimensiones.height / 2 - escala * y];
         
         svg.transition()
            .duration(750)
-           .call(zoom.transform, d3.zoomIdentity.translate(translate[0], translate[1]).scale(scale));
+           .call(zoom.transform, d3.zoomIdentity.translate(translacion[0], translacion[1]).scale(escala));
       }
     } else {
         svg.transition().duration(750).call(zoom.transform, d3.zoomIdentity);
     }
-  }, [pathGenerator, departamentoBuscado, geoData, dimensions, onResetView]);
+  }, [generadorDeRuta, departamentoBuscado, datosGeo, dimensiones, onResetView]);
   
-  const handleMouseMove = (event: React.MouseEvent<SVGPathElement>, feature: DepartmentFeature) => {
+  const manejarMovimientoMouse = (event: React.MouseEvent<SVGPathElement>, feature: FeatureDepartamento) => {
     const [x, y] = d3.pointer(event);
-    setTooltip({ visible: true, data: feature.properties, x: x, y: y });
+    setTooltip({ visible: true, datos: feature.properties, x: x, y: y });
   };
   
-  const handleMouseLeave = () => {
+  const manejarSalidaMouse = () => {
     setTooltip(prevState => ({ ...prevState, visible: false }));
   };
 
   return (
-    <div ref={containerRef} className="w-full h-full relative cursor-grab active:cursor-grabbing bg-background">
+    <div ref={contenedorRef} className="w-full h-full relative cursor-grab active:cursor-grabbing bg-background">
       <svg ref={svgRef} className="w-full h-full">
         <g className="map-content">
-          {geoData && pathGenerator && geoData.features.map((feature, i) => (
+          {datosGeo && generadorDeRuta && datosGeo.features.map((feature, i) => (
             <path
               key={i}
-              d={pathGenerator(feature) || ''}
-              fill={colorScale(feature.properties.NOMBDEP)}
+              d={generadorDeRuta(feature) || ''}
+              fill={escalaDeColor(feature.properties.NOMBDEP)}
               className={cn(
                 'department stroke-background dark:stroke-gray-900 stroke-[0.5px] transition-all duration-200 ease-in-out brightness-95 hover:brightness-110',
                 { 'department-searched': departamentoBuscado?.iddp === feature.properties.FIRST_IDDP }
               )}
-              onMouseMove={(e) => handleMouseMove(e, feature)}
-              onMouseLeave={handleMouseLeave}
+              onMouseMove={(e) => manejarMovimientoMouse(e, feature)}
+              onMouseLeave={manejarSalidaMouse}
             />
           ))}
         </g>
       </svg>
-      {tooltip.visible && tooltip.data && <Tooltip data={tooltip.data} x={tooltip.x} y={tooltip.y} />}
+      {tooltip.visible && tooltip.datos && <Tooltip datos={tooltip.datos} x={tooltip.x} y={tooltip.y} />}
     </div>
   );
 }
